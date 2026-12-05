@@ -79,3 +79,38 @@ const D=[
 {"q":"หากลูกค้าถามคุณตรงๆ ว่า \"โรคที่พี่เคยผ่าตัดเมื่อ 2 ปีก่อน ถ้าพี่ไม่บอกบริษัท ประกันจะรู้ได้ยังไง\" คุณจะตอบลูกค้าอย่างไร?","o":["ตอบแบบแบ่งรับแบ่งสู้ว่า \"ก็ขึ้นอยู่กับว่าประวัติอยู่โรงพยาบาลไหนครับ ถ้าคนละที่ก็อาจจะไม่เจอ\"","อธิบายตามความจริงว่าบริษัทประกันมีสิทธิ์ตรวจสอบประวัติการรักษาจากสถานพยาบาลทั่วประเทศเมื่อมีการเคลม ซึ่งหากตรวจพบจะถูกปฏิเสธการจ่ายทันที","แนะนำให้ลูกค้าไม่ต้องแจ้ง เพื่อช่วยให้ลูกค้าสามารถทำประกันได้ผ่านง่ายขึ้น","บอกลูกค้าว่า \"อันนี้พี่ตัดสินใจเองเลยครับ ผมมีหน้าที่แค่กรอกข้อมูลตามที่พี่บอก\""]},
 {"q":"ในสถานการณ์ที่ระบบอัดเสียงขัดข้องชั่วคราว และไม่มีหัวหน้าทีมหรือ QA คอยฟังสายอยู่เลย อะไรคือสิ่งที่ควบคุมวิธีการพูดและการขายของคุณ?","o":["ความคุ้นชินและความรับผิดชอบส่วนตัว เพราะความซื่อสัตย์ต่อลูกค้าคือมาตรฐานที่ไม่ขึ้นอยู่กับว่าใครกำลังมองอยู่","โอกาสในการพูดโน้มน้าวใจได้อย่างอิสระมากขึ้นโดยไม่ต้องกังวลเรื่องเช็กลิสต์","ความระมัดระวังตัว เพราะกลัวว่าลูกค้าอาจจะแอบอัดเสียงไว้เอง","พยายามรีบปิดการขายให้เร็วที่สุดในช่วงที่ไม่มีใครคอยจับผิด"]}
 ];
+const CFG={URL:'',KEY:'',TABLE:'final_test_submissions'};/* ใส่ Supabase URL และ anon key */
+const IMG='cert.png';
+const L=['ก','ข','ค','ง'],$=id=>document.getElementById(id);
+let S={a:Array(50).fill(null),i:0,info:{},t0:null},P=null;
+try{const x=JSON.parse(localStorage.getItem('ft'));if(x&&x.t0)S=x}catch(e){}
+const save=()=>{try{localStorage.setItem('ft',JSON.stringify(S))}catch(e){}};
+const show=n=>[0,1,2].forEach(i=>$('v'+i).classList.toggle('hide',i!=n));
+$('dt').value=S.info.date||new Date().toISOString().slice(0,10);$('nm').value=S.info.name||'';$('cd').value=S.info.code||'';$('tn').value=S.info.trainer||'';
+if(S.t0)$('go').textContent='ทำต่อจากข้อที่ '+(S.i+1);
+$('go').onclick=()=>{const n=$('nm').value.trim(),c=$('cd').value.trim();if(!n||!c){$('e0').textContent='กรุณากรอกชื่อและรหัสพนักงาน / รุ่นที่';return}
+S.info={name:n,code:c,date:$('dt').value,trainer:$('tn').value.trim()};S.t0=S.t0||Date.now();save();show(1);draw()};
+function draw(){const d=D[S.i];$('cnt').textContent='ข้อที่ '+(S.i+1)+' / 50 · ตอบแล้ว '+S.a.filter(Boolean).length;
+$('pg').style.width=S.a.filter(Boolean).length*2+'%';$('qt').textContent=(S.i+1)+'. '+d.q;$('e1').innerHTML='';
+$('op').innerHTML=d.o.map((t,k)=>'<button class="o'+(S.a[S.i]==L[k]?' on':'')+'" data-k="'+k+'"><b>'+L[k]+'.</b>'+t.replace(/</g,'&lt;')+'</button>').join('');
+$('op').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.a[S.i]=L[+b.dataset.k];save();draw();if(S.i<49)setTimeout(()=>{S.i++;save();draw();scrollTo(0,0)},250)});
+$('pv').disabled=!S.i;$('nx').textContent=S.i==49?'ตรวจและส่งคำตอบ':'ถัดไป →'}
+$('pv').onclick=()=>{S.i--;save();draw();scrollTo(0,0)};
+$('nx').onclick=()=>{if(S.i<49){S.i++;save();draw();scrollTo(0,0);return}
+const m=S.a.map((x,i)=>x?0:i+1).filter(Boolean);
+if(m.length){$('e1').innerHTML='ยังไม่ได้ตอบข้อ: '+m.map(n=>'<a href="#" data-n="'+n+'">'+n+'</a>').join(', ');$('e1').querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();S.i=+a.dataset.n-1;save();draw();scrollTo(0,0)});return}
+if(confirm('ยืนยันส่งคำตอบ? ส่งแล้วแก้ไขไม่ได้'))send()};
+async function send(){P={name:S.info.name,emp_code:S.info.code,test_date:S.info.date,trainer_name:S.info.trainer,answers:S.a,duration_sec:Math.round((Date.now()-S.t0)/1000)};
+$('nx').disabled=true;if(!CFG.URL)return done(false);
+try{const r=await fetch(CFG.URL+'/rest/v1/'+CFG.TABLE,{method:'POST',headers:{apikey:CFG.KEY,Authorization:'Bearer '+CFG.KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(P)});
+if(!r.ok)throw new Error(r.status);try{localStorage.removeItem('ft')}catch(e){}done(true)}
+catch(e){$('nx').disabled=false;$('e1').textContent='ส่งไม่สำเร็จ (ตรวจสอบอินเทอร์เน็ต) กดส่งอีกครั้ง หรือ ';const b=document.createElement('a');b.href='#';b.textContent='ดาวน์โหลดไฟล์คำตอบ';b.onclick=ev=>{ev.preventDefault();dl()};$('e1').appendChild(b)}}
+function dl(){const u=URL.createObjectURL(new Blob([JSON.stringify(P)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='final-test_'+P.emp_code+'_'+P.name+'.json';a.click()}
+async function cert(name){const cv=$('cv'),c=cv.getContext('2d');try{await document.fonts.load('700 60px Sarabun')}catch(e){}
+const im=new Image();await new Promise(r=>{im.onload=r;im.src=IMG});c.drawImage(im,0,0);
+const x0=595,y0=807,w=340,h=77;c.drawImage(im,575,y0,10,h,x0,y0,w/2,h);c.drawImage(im,945,y0,10,h,x0+w/2,y0,w/2,h);
+let f=66;const ft=z=>'700 '+z+'px Sarabun,"Noto Sans Thai",sans-serif';c.font=ft(f);while(c.measureText(name).width>660&&f>24){f-=2;c.font=ft(f)}
+c.fillStyle='#0b2a5b';c.textAlign='center';c.textBaseline='middle';c.fillText(name,768,848);
+$('sv').onclick=()=>cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='certificate_'+name+'.png';a.click()},'image/png')}
+function done(ok){show(2);cert(P.name);if(!ok){$('dm').textContent='บันทึกคำตอบแล้ว กรุณาดาวน์โหลดไฟล์คำตอบและส่งให้เทรนเนอร์';$('dl').classList.remove('hide');$('dl').onclick=dl}}
+</script></body></html>
