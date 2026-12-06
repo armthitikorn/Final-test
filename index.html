@@ -80,7 +80,7 @@ const D=[
 ];
     const supabaseUrl = 'https://wzwyotzzxycqfwercakh.supabase.co';
     const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind6d3lvdHp6eHljcWZ3ZXJjYWtoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTcwNTg3MTMsImV4cCI6MjA3MjYzNDcxM30.lgiAf9oBUqsaWGb3u_80wuoKAODQHE_lIBxpGumhrno';
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const CFG={URL:supabaseUrl,KEY:supabaseKey,TABLE:'final_test_submissions'};
 const L=['ก','ข','ค','ง'],$=id=>document.getElementById(id);
 let S={a:Array(50).fill(null),i:0,info:{},t0:null},P=null;
 try{const x=JSON.parse(localStorage.getItem('ft'));if(x&&x.t0)S=x}catch(e){}
@@ -107,4 +107,5 @@ if(!r.ok)throw new Error(r.status);try{localStorage.removeItem('ft')}catch(e){}d
 catch(e){$('nx').disabled=false;$('e1').textContent='ส่งไม่สำเร็จ (ตรวจสอบอินเทอร์เน็ต) กดส่งอีกครั้ง หรือ ';const b=document.createElement('a');b.href='#';b.textContent='ดาวน์โหลดไฟล์คำตอบ';b.onclick=ev=>{ev.preventDefault();dl()};$('e1').appendChild(b)}}
 function dl(){const u=URL.createObjectURL(new Blob([JSON.stringify(P)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='final-test_'+P.emp_code+'_'+P.name+'.json';a.click()}
 function done(ok){show(2);try{localStorage.removeItem('ft')}catch(e){}$('cn').textContent=P.name;$('cn').style.fontSize=P.name.length>22?'3.2cqw':'';if(!ok){$('dm').textContent='บันทึกคำตอบแล้ว กรุณาดาวน์โหลดไฟล์คำตอบและส่งให้เทรนเนอร์';$('dl').classList.remove('hide');$('dl').onclick=dl}}
+<div class="er" id="e2"></div><button id="dl" class="g hide" style="margin-top:10px">ดาวน์โหลดไฟล์คำตอบ (ส่งให้เทรนเนอร์)</button></div></div></div>
 </script></body></html>
