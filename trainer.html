@@ -67,6 +67,5 @@ $('q').oninput=list;$('rf').onclick=load;
 $('ex').onclick=()=>{const rows=[['วันที่','ชื่อ','รหัส/รุ่น','วิทยากร','หมวด1','หมวด2','หมวด3','หมวด4','รวม','RedFlag','LieScale','ผล','คำตอบ']].concat(R.map(r=>{const e=ev(r.answers);return[fd(r),r.name,r.emp_code,r.trainer_name,...e.c,e.t,e.red,e.lie?'พบความขัดแย้ง':'ปกติ',G[e.g][0],r.answers.join('')]}));
 const u=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download='final-test-results.csv';a.click()};
 $('fi').onchange=async ev=>{for(const f of ev.target.files){try{const j=JSON.parse(await f.text());(Array.isArray(j)?j:[j]).forEach(x=>{if(Array.isArray(x.answers)&&x.answers.length==50)R.unshift({...x,_f:1})})}catch(e){}}list()};
-function unlock(){if($('pw').value===CFG.PIN){$('lk').classList.add('hide');$('ls').classList.remove('hide');load()}else $('pe').textContent='รหัสผ่านไม่ถูกต้อง'}
-$('pb').onclick=unlock;$('pw').onkeydown=e=>{if(e.key=='Enter')unlock()};
+function unlock(){const v=$('pw').value.trim().replace(/[๐-๙]/g,c=>String.fromCharCode(c.charCodeAt(0)-3616));if(v===String(CFG.PIN)){$('lk').classList.add('hide');$('ls').classList.remove('hide');load()}else $('pe').textContent='รหัสผ่านไม่ถูกต้อง'}
 </script></body></html>
